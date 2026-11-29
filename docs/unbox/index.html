@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <meta name="robots" content="noindex">
 <title>Unboxing = $10 off — The Makeup Blowout Sale</title>
-<meta name="description" content="Filmed your Mystery Box unboxing? Send us the link and get $10 off your next Mystery Box.">
+<meta name="description" content="Filmed your Mystery Box unboxing? Upload your video and get $10 off your next Mystery Box.">
 <!--
   09.11.2026 — the page behind the QR on the card inside every Mystery Box.
   Lauren: a card in each box that brings a second online order and customer videos that tag us.
@@ -15,6 +15,14 @@
   scripts/manager-report-worker/worker.js), which writes docs/state/unbox_videos.json.
   Our handles are per platform — docs/_assets/brand_handles.json in the hub is the source:
   on TikTok the Instagram spelling is a stranger's account.
+
+  29.11.2026 — the customer UPLOADS THE FILE. Danielle (@cheeseburgersd) sent the link to an Instagram
+  story on 20.11: a story lives 24 hours and her account was private, so nine days later there was
+  nothing to watch. Now the video goes up in 40 MB parts to the danielle Worker's /unbox/upload door
+  (a Release asset in the hub — it cannot expire or be hidden), through the ONE upload loop
+  (hub docs/_assets/mbs-release-upload.js, served to this page by the Worker at /unbox/upload.js).
+  A link is optional; a story link alone is refused. The printed cards say "send the link" — the QR
+  still lands here, and this page asks for the file first.
 -->
 <style>
   :root { --pink:#EC4899; --gold:#FFD700; --ink:#111; --muted:#6b7280; --bg:#FFF0F7; }
@@ -54,7 +62,7 @@
 
   <div class="hero">
     <h1 data-en="YOUR UNBOXING = $10 OFF" data-es="TU UNBOXING = $10 DE DESCUENTO">YOUR UNBOXING = $10 OFF</h1>
-    <div class="sub" data-en="Filmed yourself opening your Mystery Box? Send us the link and we'll email you $10 off your next one." data-es="¿Grabaste cómo abres tu Mystery Box? Envíanos el enlace y te mandamos por correo $10 de descuento para la próxima.">Filmed yourself opening your Mystery Box? Send us the link and we'll email you $10 off your next one.</div>
+    <div class="sub" data-en="Filmed yourself opening your Mystery Box? Upload your video and we'll email you $10 off your next one." data-es="¿Grabaste cómo abres tu Mystery Box? Sube tu video y te mandamos por correo $10 de descuento para la próxima.">Filmed yourself opening your Mystery Box? Upload your video and we'll email you $10 off your next one.</div>
   </div>
 
   <div class="card">
@@ -62,7 +70,7 @@
     <div class="how">
       <span data-en="1. Film yourself opening the box and post it publicly on TikTok or Instagram." data-es="1. Grábate abriendo la caja y publícalo en modo público en TikTok o Instagram.">1. Film yourself opening the box and post it publicly on TikTok or Instagram.</span><br>
       <span data-en="2. Tag us —" data-es="2. Etiquétanos —">2. Tag us —</span> Instagram <b>@themakeupblowoutsale</b> · TikTok <b>@makeupblowoutsale</b> · <b>#MakeupBlowoutSale</b> <b>#MakeupBlowoutPartner</b><br>
-      <span data-en="3. Paste the link to your video below." data-es="3. Pega abajo el enlace de tu video.">3. Paste the link to your video below.</span><br>
+      <span data-en="3. Upload the video file below, straight from your phone." data-es="3. Sube abajo el archivo del video, directo desde tu teléfono.">3. Upload the video file below, straight from your phone.</span><br>
       <span data-en="4. We check it and email you a one-time $10 code for your next Mystery Box." data-es="4. Lo revisamos y te enviamos por correo un código de $10, de un solo uso, para tu próxima Mystery Box.">4. We check it and email you a one-time $10 code for your next Mystery Box.</span><br><br>
       <span class="small" data-en="There's a new box every month, and your code is good on any of them for a full year — wait for the next one if you want all-new products." data-es="Cada mes hay una caja nueva y tu código sirve para cualquiera durante un año completo — espera la siguiente si quieres productos totalmente nuevos.">There's a new box every month, and your code is good on any of them for a full year — wait for the next one if you want all-new products.</span>
     </div>
@@ -74,16 +82,24 @@
     <input type="text" id="f-name" autocomplete="given-name">
     <label for="f-email" data-en="Email — where we send your code *" data-es="Correo — ahí te enviamos tu código *">Email — where we send your code *</label>
     <input type="email" id="f-email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false">
-    <label for="f-video" data-en="Link to your video *" data-es="Enlace de tu video *">Link to your video *</label>
+    <label for="f-file" data-en="Your video *" data-es="Tu video *">Your video *</label>
+    <input type="file" id="f-file" accept="video/*" style="width:100%;padding:12px 10px;border:1.5px dashed #9D174D;border-radius:8px;font-size:15px;background:#fff">
+    <div class="small" data-en="Pick the video from your phone's gallery. Big videos are fine — keep this page open while it uploads." data-es="Elige el video de la galería de tu teléfono. Los videos grandes están bien — deja esta página abierta mientras se sube.">Pick the video from your phone's gallery. Big videos are fine — keep this page open while it uploads.</div>
+    <label for="f-video" data-en="Link to your post (optional)" data-es="Enlace a tu publicación (opcional)">Link to your post (optional)</label>
     <input type="url" id="f-video" placeholder="https://www.tiktok.com/@you/video/…" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false">
-    <div class="small" data-en="Open your video → Share → Copy link, then paste it here." data-es="Abre tu video → Compartir → Copiar enlace, y pégalo aquí.">Open your video → Share → Copy link, then paste it here.</div>
+    <div class="small" data-en="If you posted it on TikTok, Instagram, YouTube or Facebook: Share → Copy link. Not a story — stories disappear after 24 hours." data-es="Si lo publicaste en TikTok, Instagram, YouTube o Facebook: Compartir → Copiar enlace. No una historia — las historias desaparecen en 24 horas.">If you posted it on TikTok, Instagram, YouTube or Facebook: Share → Copy link. Not a story — stories disappear after 24 hours.</div>
     <div class="check">
       <input type="checkbox" id="f-ok">
-      <label for="f-ok" style="margin:0;font-weight:500" data-en="My video is public and tags The Makeup Blowout Sale, and you may share it on your pages." data-es="Mi video es público y etiqueta a The Makeup Blowout Sale, y pueden compartirlo en sus páginas.">My video is public and tags The Makeup Blowout Sale, and you may share it on your pages.</label>
+      <label for="f-ok" style="margin:0;font-weight:500" data-en="This is my own video of opening my Mystery Box from The Makeup Blowout Sale." data-es="Este es mi propio video abriendo mi Mystery Box de The Makeup Blowout Sale.">This is my own video of opening my Mystery Box from The Makeup Blowout Sale.</label>
     </div>
+    <div class="check">
+      <input type="checkbox" id="f-ads">
+      <label for="f-ads" style="margin:0;font-weight:500" data-en="You may use my video on your pages and in your ads (optional)." data-es="Pueden usar mi video en sus páginas y en sus anuncios (opcional).">You may use my video on your pages and in your ads (optional).</label>
+    </div>
+    <div class="small" id="up-progress" style="display:none;margin-top:10px;font-weight:700;color:#9D174D" role="status"></div>
     <div class="hp"><label for="f-website">Website</label><input type="text" id="f-website" tabindex="-1" autocomplete="off"></div>
     <div class="err" id="err" role="alert"></div>
-    <button class="btn" id="submit-btn" data-en="Send my video" data-es="Enviar mi video">Send my video</button>
+    <button class="btn" id="submit-btn" data-en="Upload my video" data-es="Subir mi video">Upload my video</button>
     <div class="small" style="margin-top:10px" data-en="One code per video. One-time use on a Mystery Box at shop.themakeupblowout.com, valid 12 months. We only email you about this code." data-es="Un código por video. Un solo uso en una Mystery Box en shop.themakeupblowout.com, válido 12 meses. Solo te escribimos por este código.">One code per video. One-time use on a Mystery Box at shop.themakeupblowout.com, valid 12 months. We only email you about this code.</div>
   </div>
 </div>
@@ -94,17 +110,31 @@
   <p class="small"><span data-en="Do you create content regularly?" data-es="¿Creas contenido con frecuencia?">Do you create content regularly?</span> <a href="../collab/" data-en="Apply to collab with us" data-es="Solicita colaborar con nosotros">Apply to collab with us</a></p>
 </div>
 
+<!-- the ONE upload-in-parts loop (hub docs/_assets/mbs-release-upload.js), served by the danielle Worker -->
+<script src="https://danielle.laurenlev10.workers.dev/unbox/upload.js"></script>
 <script>
 (function(){
   var ENDPOINT = "https://danielle.laurenlev10.workers.dev/";
+  var UPLOAD_DOOR = ENDPOINT + "unbox/upload";
+  var MAX_BYTES = 320 * 1024 * 1024;         // 8 parts of 40 MB — the Worker takes no more
   var lang = /^es/i.test(navigator.language || "") ? "es" : "en";
   var MSG = {
-    en: { fill: "Please fill your name, email and video link.", email: "Please enter a valid email.",
-          link: "Please paste the full link to your video on TikTok, Instagram, YouTube or Facebook (Share → Copy link).",
-          ok: "Please confirm your video is public and tags us.", sending: "Sending…", fail: "Could not send", again: "Please try again." },
-    es: { fill: "Escribe tu nombre, tu correo y el enlace de tu video.", email: "Escribe un correo válido.",
-          link: "Pega el enlace completo de tu video en TikTok, Instagram, YouTube o Facebook (Compartir → Copiar enlace).",
-          ok: "Confirma que tu video es público y nos etiqueta.", sending: "Enviando…", fail: "No se pudo enviar", again: "Inténtalo de nuevo." }
+    en: { fill: "Please fill your name and email.", email: "Please enter a valid email.",
+          file: "Please choose your video file.", notvideo: "That file is not a video. Please choose your unboxing video.",
+          big: "That video is too big (over 320 MB). Please trim it on your phone and try again.",
+          link: "The link must be to your post on TikTok, Instagram, YouTube or Facebook (Share → Copy link).",
+          story: "That's an Instagram story — stories disappear after 24 hours. Please upload the video file instead.",
+          ok: "Please confirm this is your own unboxing video.", noloop: "The upload could not start. Please refresh the page and try again.",
+          uploading: "Uploading your video… ", part: "part", of: "of", keep: " — keep this page open.",
+          sending: "Sending…", fail: "Could not send", again: "Please try again." },
+    es: { fill: "Escribe tu nombre y tu correo.", email: "Escribe un correo válido.",
+          file: "Elige el archivo de tu video.", notvideo: "Ese archivo no es un video. Elige tu video abriendo la caja.",
+          big: "Ese video es muy grande (más de 320 MB). Recórtalo en tu teléfono e inténtalo de nuevo.",
+          link: "El enlace debe ser a tu publicación en TikTok, Instagram, YouTube o Facebook (Compartir → Copiar enlace).",
+          story: "Eso es una historia de Instagram — las historias desaparecen en 24 horas. Sube el archivo del video.",
+          ok: "Confirma que este es tu propio video abriendo la caja.", noloop: "No se pudo iniciar la subida. Recarga la página e inténtalo de nuevo.",
+          uploading: "Subiendo tu video… ", part: "parte", of: "de", keep: " — deja esta página abierta.",
+          sending: "Enviando…", fail: "No se pudo enviar", again: "Inténtalo de nuevo." }
   };
   function setLang(l){
     lang = l; document.documentElement.lang = l;
@@ -118,26 +148,48 @@
   setLang(lang);
 
   var VIDEO_HOSTS = /(^|\.)(tiktok\.com|instagram\.com|youtube\.com|youtu\.be|facebook\.com|fb\.watch|fb\.com)$/i;
-  var btn = document.getElementById("submit-btn"), errEl = document.getElementById("err");
+  var VIDEO_EXT = /\.(mp4|mov|m4v|webm|3gp|avi|hevc)$/i;
+  var btn = document.getElementById("submit-btn"), errEl = document.getElementById("err"), prog = document.getElementById("up-progress");
   function fail(m){ errEl.textContent = m; errEl.style.display = "block"; }
+  function isStory(u){ try { var x = new URL(u); return /(^|\.)instagram\.com$/i.test(x.hostname) && /^\/stories\//i.test(x.pathname); } catch (e) { return false; } }
+  function reset(){ btn.disabled = false; btn.textContent = btn.getAttribute("data-" + lang); prog.style.display = "none"; }
+
   btn.addEventListener("click", function(){
     errEl.style.display = "none";
     var T = MSG[lang];
     var name = document.getElementById("f-name").value.trim();
     var email = document.getElementById("f-email").value.trim();
     var video = document.getElementById("f-video").value.trim();
-    if (!name || !email || !video) return fail(T.fill);
+    var file = (document.getElementById("f-file").files || [])[0];
+    if (!name || !email) return fail(T.fill);
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail(T.email);
-    if (!/^https?:\/\//i.test(video)) video = "https://" + video;
-    video = video.replace(/^http:\/\//i, "https://");
-    var host = "";
-    try { host = new URL(video).hostname.toLowerCase(); } catch (e) { host = ""; }
-    if (!host || !VIDEO_HOSTS.test(host)) return fail(T.link);
+    if (!file) return fail(video && isStory(video) ? T.story : T.file);
+    if (!(/^video\//i.test(file.type || "") || VIDEO_EXT.test(file.name || ""))) return fail(T.notvideo);
+    if (file.size > MAX_BYTES) return fail(T.big);
+    if (video) {
+      if (!/^https?:\/\//i.test(video)) video = "https://" + video;
+      video = video.replace(/^http:\/\//i, "https://");
+      var host = "";
+      try { host = new URL(video).hostname.toLowerCase(); } catch (e) { host = ""; }
+      if (!host || !VIDEO_HOSTS.test(host)) return fail(T.link);
+    }
     if (!document.getElementById("f-ok").checked) return fail(T.ok);
+    var U = window.MbsReleaseUpload;
+    if (!U || typeof U.upload !== "function") return fail(T.noloop);
     btn.disabled = true; btn.textContent = T.sending;
-    var payload = { kind: "unbox_video", name: name, email: email, video_url: video, lang: lang,
-                    website: document.getElementById("f-website").value.trim() };
-    fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+    prog.style.display = "block"; prog.textContent = T.uploading;
+    var named = /\.[A-Za-z0-9]{2,4}$/.test(file.name || "") ? file : new File([file], "video.mp4", { type: file.type || "video/mp4" });
+    U.upload(named, { door: UPLOAD_DOOR, tag: U.monthTag("unbox-videos-"), id: U.newId("ux"),
+                      onPart: function (i, n, landed) {
+                        prog.textContent = T.uploading + (n > 1 ? T.part + " " + (i + 1) + " " + T.of + " " + n : "") + (landed ? " ✓" : "") + T.keep; } })
+      .then(function (up) {
+        prog.textContent = T.sending;
+        var payload = { kind: "unbox_video", name: name, email: email, video_url: video, lang: lang,
+                        video: { id: up.id, name: up.name, tag: up.tag, parts: up.parts },
+                        ads_consent: document.getElementById("f-ads").checked,
+                        website: document.getElementById("f-website").value.trim() };
+        return fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      })
       .then(function(r){ return r.json(); })
       .then(function(j){
         if (j && j.ok) {
@@ -147,7 +199,7 @@
         } else { throw new Error((j && j.error) || "save failed"); }
       })
       .catch(function(er){
-        btn.disabled = false; btn.textContent = btn.getAttribute("data-" + lang);
+        reset();
         fail(T.fail + " (" + er.message + "). " + T.again);
       });
   });
