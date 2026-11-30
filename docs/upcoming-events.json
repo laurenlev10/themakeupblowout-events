@@ -1,7 +1,7 @@
 {
   "_doc": "Live data for the Upcoming Events strip embedded in https://sites.google.com/themakeupblowoutsale-group.com/events/home. Updated weekly by the site-updater agent every Sunday evening.",
   "_schema_version": 2,
-  "_updated_at": "2026-11-24T02:33:41Z",
+  "_updated_at": "2026-11-30T17:14:35Z",
   "_image_note": "Image URLs sourced directly from Lauren's Google Site.",
   "events": [
     {
@@ -520,7 +520,7 @@
       "subscribe_url": "/events/lancaster-ca-2027/",
       "_added_by": "sync_event_data.add_signed_events",
       "tz": "America/Los_Angeles",
-      "ig_url": "https://www.instagram.com/reel/DfSVRQzxmQd/?utm_source=ig_web_copy_link&xtok=MWQ1ZGUxMzBkMA==&srtk=MWQ1ZGUxMzBkMA==",
+      "ig_url": "https://www.instagram.com/reel/DgX6SU6R4XT/",
       "fb_url": "https://www.facebook.com/reel/1823485012174614",
       "tiktok_url": "https://www.tiktok.com/@makeupblowoutsale/video/7703986945986137374"
     },
@@ -599,7 +599,9 @@
       "form_id": "6abea0b047601cd112e9b091",
       "subscribe_url": "/events/goodyear-az-2027/",
       "_added_by": "sync_event_data.add_signed_events",
-      "tz": "America/Phoenix"
+      "tz": "America/Phoenix",
+      "ig_url": "https://www.instagram.com/reel/DgX5W1lxj1N/",
+      "tiktok_url": "https://www.tiktok.com/@makeupblowoutsale/video/7714012665777081631"
     },
     {
       "city": "Merced",
