@@ -22,6 +22,11 @@
  *                          server (SimpleTexting said no) | network (no answer) | terms (the box was unticked).
  *                          Until 15.11.2026 a refusal left no trace anywhere: 14–17% of the women who touched the
  *                          form never finished, and nothing said how many of them were turned away by an error.
+ *   SMS engine (3.12.2026, SPEC-sms-engine.md step 6 — Lauren: "גם וגם"): AFTER SimpleTexting accepted a sign-up
+ *                          (new or already on the list), the same sign-up goes to the new engine with the evidence of
+ *                          consent — the box's wording as she saw it, the page, the language, whether the box was
+ *                          ticked by her. navigator.sendBeacon: no wait, no answer, no effect on her page; SimpleTexting
+ *                          stays where she is subscribed until the number moves. The engine sends her nothing.
  * Meta gets Lead only for a NEW sign-up, once; a woman already on the list gets AlreadySubscribed (28.10.2026).
  * TikTok gets SubmitForm on the same rule.
  *
@@ -123,6 +128,22 @@
   var MSG = ES
     ? { phone: 'Revisa tu número: son 10 dígitos, con el código de área.', retry: 'Algo falló de nuestro lado. Espera un momentito y vuelve a intentarlo.' }
     : { phone: 'Please enter your 10-digit phone number.', retry: 'Internal Error. Please, try later.' };
+  var ENGINE_SIGNUP = 'https://sms-engine.laurenlev10.workers.dev/signup';
+  function toEngine(form, params) {
+    try {
+      if (!w.navigator.sendBeacon) return;
+      var ph = form.querySelector('input[data-type="phone"]'), box = form.querySelector('input[name="terms-agreed"]');
+      var m = w.location.pathname.match(/\/events\/([a-z0-9-]+)\//);
+      if (!ph || !box || !m) return;
+      var label = box.parentNode ? (box.parentNode.innerText || box.parentNode.textContent || '') : '';
+      var body = w.JSON.stringify({
+        phone: digits(ph.value), slug: m[1], page_url: w.location.href.split('#')[0],
+        consent_text: label.replace(/\s+/g, ' ').trim(), checkbox: box.defaultChecked ? 'prechecked' : 'checked-by-user',
+        lang: ES ? 'es' : 'en', already_subscribed: params && params.already_subscribed ? 1 : 0
+      });
+      w.navigator.sendBeacon(ENGINE_SIGNUP, new w.Blob([body], { type: 'text/plain' }));
+    } catch (e) {}
+  }
   function digits(v) { var n = String(v || '').replace(/\D/g, ''); return n.charAt(0) === '1' ? n.substring(1) : n; }
   function oops(kind) { try { trackEvent('signup_error_' + kind, {}); } catch (e) {} }
   w.joinWebForm = function (formId, shareUrl) {
@@ -131,6 +152,7 @@
     function se(m) { errEl.innerText = m; }
     function ta() { return form.querySelector('input[name="terms-agreed"]').checked; }
     function leave(params) {
+      toEngine(form, params);                         /* before reset: the phone is still in the field */
       form.querySelector('.step1-form').style.display = 'none';
       try { trackEvent('form_submit', params); } catch (e) {}
       d.location.href = shareUrl;
